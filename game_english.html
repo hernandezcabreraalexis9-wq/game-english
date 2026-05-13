@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Pasado Perfecto</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #ffd6e8, #d6e6ff);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:#fffafc;
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    color:#6b5b95;
+    font-size:38px;
+}
+
+.question{
+    background:#f8f4ff;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:20px;
+    border:2px solid #ece3ff;
+}
+
+.question h3{
+    margin-bottom:15px;
+    color:#5c5470;
+}
+
+.options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.options button{
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#ffeef5;
+    color:#5c5470;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+.options button:hover{
+    background:#f7d6e6;
+    transform:scale(1.02);
+}
+
+.options button.selected{
+    background:#cdb4db;
+    color:white;
+}
+
+.finish-btn{
+    display:block;
+    margin:35px auto 0;
+    padding:15px 40px;
+    border:none;
+    border-radius:15px;
+    background:#a2d2ff;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+.finish-btn:hover{
+    background:#8ec5f8;
+    transform:scale(1.05);
+}
+
+.result{
+    display:none;
+    text-align:center;
+}
+
+.result h2{
+    color:#6b5b95;
+    margin-bottom:20px;
+    font-size:40px;
+}
+
+.score{
+    font-size:28px;
+    color:#5c5470;
+    margin-bottom:20px;
+}
+
+.buttons-result{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.buttons-result button{
+    padding:14px 28px;
+    border:none;
+    border-radius:14px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+.retry-btn{
+    background:#cdb4db;
+    color:white;
+}
+
+.retry-btn:hover{
+    background:#b89bc8;
+}
+
+.answers-btn{
+    background:#a2d2ff;
+    color:white;
+}
+
+.answers-btn:hover{
+    background:#8ec5f8;
+}
+
+.review{
+    display:none;
+    margin-top:30px;
+}
+
+.review-item{
+    background:#f8f4ff;
+    border-radius:15px;
+    padding:18px;
+    margin-bottom:15px;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="quiz">
+        <h1>Past Perfect Game</h1>
+
+        <div id="questions"></div>
+
+        <button class="finish-btn" onclick="finishQuiz()">FINALIZAR</button>
+    </div>
+
+    <div class="result" id="result">
+        <h2>Resultado Final</h2>
+
+        <div class="score" id="scoreText"></div>
+
+        <div class="buttons-result">
+            <button class="retry-btn" onclick="restartQuiz()">
+                Volver a Intentar
+            </button>
+
+            <button class="answers-btn" onclick="showAnswers()">
+                Ver Respuestas
+            </button>
+        </div>
+
+        <div class="review" id="review"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"1. When you arrived, I _____ (eat).",
+options:["had eaten","have eaten","ate"],
+answer:"had eaten"
+},
+
+{
+question:"2. She _____ before the movie started.",
+options:["had left","has left","leave"],
+answer:"had left"
+},
+
+{
+question:"3. They _____ the homework before class.",
+options:["had finished","finished","have finished"],
+answer:"had finished"
+},
+
+{
+question:"4. We _____ dinner when he called.",
+options:["had cooked","cook","has cooked"],
+answer:"had cooked"
+},
+
+{
+question:"5. John _____ the car before the trip.",
+options:["had washed","washed","has washed"],
+answer:"had washed"
+},
+
+{
+question:"6. I _____ my keys before leaving.",
+options:["had found","find","have found"],
+answer:"had found"
+},
+
+{
+question:"7. They _____ to the store before it closed.",
+options:["had gone","went","have gone"],
+answer:"had gone"
+},
+
+{
+question:"8. She _____ breakfast before school.",
+options:["had eaten","eat","has eaten"],
+answer:"had eaten"
+},
+
+{
+question:"9. We _____ the game before the rain started.",
+options:["had finished","finish","finished"],
+answer:"had finished"
+},
+
+{
+question:"10. He _____ his room before his mom arrived.",
+options:["had cleaned","cleaned","has cleaned"],
+answer:"had cleaned"
+},
+
+{
+question:"11. The train _____ before we arrived.",
+options:["had left","left","has left"],
+answer:"had left"
+},
+
+{
+question:"12. I _____ that movie before yesterday.",
+options:["had seen","saw","have seen"],
+answer:"had seen"
+},
+
+{
+question:"13. She _____ all the cookies before dinner.",
+options:["had eaten","eat","has eaten"],
+answer:"had eaten"
+},
+
+{
+question:"14. They _____ the project before the deadline.",
+options:["had completed","completed","have completed"],
+answer:"had completed"
+},
+
+{
+question:"15. We _____ the house before the guests came.",
+options:["had decorated","decorate","decorated"],
+answer:"had decorated"
+}
+
+];
+
+const questionsContainer = document.getElementById("questions");
+
+let selectedAnswers = new Array(questions.length).fill(null);
+
+questions.forEach((q,index)=>{
+
+const questionDiv = document.createElement("div");
+questionDiv.classList.add("question");
+
+questionDiv.innerHTML = `
+<h3>${q.question}</h3>
+
+<div class="options">
+
+${q.options.map(option => `
+
+<button onclick="selectAnswer(${index}, this, '${option}')">
+${option}
+</button>
+
+`).join('')}
+
+</div>
+`;
+
+questionsContainer.appendChild(questionDiv);
+
+});
+
+function selectAnswer(questionIndex, button, answer){
+
+const buttons = button.parentElement.querySelectorAll("button");
+
+buttons.forEach(btn => btn.classList.remove("selected"));
+
+button.classList.add("selected");
+
+selectedAnswers[questionIndex] = answer;
+
+}
+
+function finishQuiz(){
+
+let score = 0;
+
+questions.forEach((q,index)=>{
+
+if(selectedAnswers[index] === q.answer){
+score++;
+}
+
+});
+
+document.getElementById("quiz").style.display = "none";
+document.getElementById("result").style.display = "block";
+
+document.getElementById("scoreText").innerHTML =
+`Tuviste <b>${score}</b> aciertos de 15 preguntas 🎉`;
+
+}
+
+function restartQuiz(){
+
+location.reload();
+
+}
+
+function showAnswers(){
+
+const review = document.getElementById("review");
+
+review.style.display = "block";
+
+review.innerHTML = "";
+
+questions.forEach((q,index)=>{
+
+const userAnswer = selectedAnswers[index];
+
+const isCorrect = userAnswer === q.answer;
+
+review.innerHTML += `
+
+<div class="review-item">
+
+<p><b>${q.question}</b></p>
+
+<p>
+Tu respuesta:
+<span class="${isCorrect ? 'correct' : 'wrong'}">
+${userAnswer ? userAnswer : "Sin responder"}
+</span>
+</p>
+
+<p>
+Respuesta correcta:
+<span class="correct">
+${q.answer}
+</span>
+</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
